@@ -3,10 +3,11 @@
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import Markdown from "react-markdown";
+
 
 function ProjectImage({ src, alt }: { src: string; alt: string }) {
   const [imageError, setImageError] = useState(false);
@@ -22,6 +23,34 @@ function ProjectImage({ src, alt }: { src: string; alt: string }) {
       className="w-full h-48 object-cover"
       onError={() => setImageError(true)}
     />
+  );
+}
+
+function LivePreview({ url, title }: { url: string; title: string }) {
+  return (
+    <div className="relative w-full h-[240px] bg-muted rounded-t-xl overflow-hidden">
+      <iframe
+        src={url}
+        title={`Live preview of ${title}`}
+        className="absolute inset-0 w-[285.71%] h-[285.71%] border-0 scale-[0.35] origin-top-left"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+        referrerPolicy="no-referrer"
+      />
+      <div className="absolute top-2 left-2">
+        <Badge className="bg-emerald-600 text-white border-0 text-[10px] font-medium">
+          Live demo
+        </Badge>
+      </div>
+      <Link
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 rounded-md bg-background/95 px-3 py-1.5 text-xs font-medium shadow-md ring-1 ring-border backdrop-blur-sm hover:bg-background transition-colors"
+      >
+        <ExternalLink className="h-3 w-3" aria-hidden />
+        View live site
+      </Link>
+    </div>
   );
 }
 
@@ -57,18 +86,14 @@ export function ProjectCard({
   return (
     <div
       className={cn(
-        "flex flex-col h-full border border-border rounded-xl overflow-hidden hover:ring-2 cursor-pointer hover:ring-muted transition-all duration-200",
+        "flex flex-col h-full border border-border rounded-xl overflow-hidden cursor-pointer",
+        "hover:-translate-y-1 hover:shadow-lg hover:ring-2 hover:ring-muted transition-all duration-200",
         className
       )}
     >
       <div className="relative shrink-0">
-        <Link
-          href={href || "#"}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block"
-        >
-          {video ? (
+        {video ? (
+          <Link href={href || "#"} target="_blank" rel="noopener noreferrer" className="block">
             <video
               src={video}
               autoPlay
@@ -77,12 +102,16 @@ export function ProjectCard({
               playsInline
               className="w-full h-48 object-cover"
             />
-          ) : image ? (
+          </Link>
+        ) : image ? (
+          <Link href={href || "#"} target="_blank" rel="noopener noreferrer" className="block">
             <ProjectImage src={image} alt={title} />
-          ) : (
-            <div className="w-full h-48 bg-muted" />
-          )}
-        </Link>
+          </Link>
+        ) : href ? (
+          <LivePreview url={href} title={title} />
+        ) : (
+          <div className="w-full h-48 bg-muted" />
+        )}
         {links && links.length > 0 && (
           <div className="absolute top-2 right-2 flex flex-wrap gap-2">
             {links.map((link, idx) => (
